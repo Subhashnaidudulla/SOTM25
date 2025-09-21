@@ -1,0 +1,15 @@
+[project]
+name = "osm-ai-mcp-server"
+version = "1.0.0"
+description = "MCP server for OpenStreetMap AI assistant - SOTM 2025 Workshop"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.0.0",
+    "requests>=2.31.0",
+    "ollama>=0.3.0",
+    "geojson>=3.1.0",
+    "overpy>=0.7",
+]
+
+[project.scripts]
+osm-mcp = "osm_mcp_server:main"

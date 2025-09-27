@@ -2,7 +2,7 @@
 """Test simple Overpass queries"""
 
 import requests
-import json
+
 
 def test_overpass():
     """Test basic Overpass API queries"""
@@ -15,13 +15,12 @@ def test_overpass():
         way["building"];
         out count;
         """,
-
         # Query 2: Get some highways
         """
         [out:json][bbox:17.4,78.4,17.45,78.45];
         way["highway"];
         out geom 10;
-        """
+        """,
     ]
 
     overpass_url = "https://overpass-api.de/api/interpreter"
@@ -32,9 +31,7 @@ def test_overpass():
 
         try:
             response = requests.post(
-                overpass_url,
-                data={"data": query.strip()},
-                timeout=30
+                overpass_url, data={"data": query.strip()}, timeout=30
             )
 
             print(f"Status: {response.status_code}")
@@ -46,12 +43,15 @@ def test_overpass():
 
                 if elements and i == 2:  # Show first element from second query
                     elem = elements[0]
-                    print(f"  Example: {elem.get('type')}/{elem.get('id')} - {elem.get('tags', {})}")
+                    print(
+                        f"  Example: {elem.get('type')}/{elem.get('id')} - {elem.get('tags', {})}"
+                    )
             else:
                 print(f"✗ Failed: {response.text[:200]}")
 
         except Exception as e:
             print(f"✗ Error: {e}")
+
 
 if __name__ == "__main__":
     print("Testing Overpass API queries...")

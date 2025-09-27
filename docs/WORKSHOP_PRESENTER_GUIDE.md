@@ -57,7 +57,7 @@ Share these files with participants:
 
 **Key Concepts to Cover:**
 
-#### What is OpenStreetMap?
+#### What is OpenStreetMap? - 1
 - Free, editable map of the world
 - Used by millions of apps and organizations
 - Community-driven like Wikipedia
@@ -65,10 +65,12 @@ Share these files with participants:
 
 **Demo:** Show OSM.org, zoom to local area, show edit history
 
-#### What is Model Context Protocol (MCP)?
-- Bridge between AI and external tools
-- Lets AI "do things" instead of just "say things"
-- Standardized way for AI to access data and services
+#### What is Model Context Protocol (MCP)? - 5
+- Why use MCPs? - 2 
+- Bridge between AI and external tools(DBs{postgresql}, APIs{overpass,weather},) - 2 
+
+#### What are AI Agents?
+- Lets AI "do things" instead of just "say things" - 2
 
 **Analogy:** "Like giving the AI 'hands' to work with tools"
 

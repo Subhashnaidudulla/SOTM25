@@ -2,8 +2,8 @@
 """Simple test to verify MCP server works with Cline"""
 
 import asyncio
-import json
 from osm_mcp_server import OSMServer
+
 
 async def test_cline_integration():
     """Test the MCP server without using Ollama"""
@@ -21,10 +21,7 @@ async def test_cline_integration():
 
     bbox = [17.2, 78.3, 17.6, 78.6]  # Hyderabad area
 
-    result = await server.find_untagged(
-        bbox=bbox,
-        feature_type="highway"
-    )
+    result = await server.find_untagged(bbox=bbox, feature_type="highway")
 
     if "error" in result:
         print(f"✗ Error: {result['error']}")
@@ -32,12 +29,12 @@ async def test_cline_integration():
         print(f"✓ Found {result.get('untagged_count', 0)} unclassified highways")
         print(f"  Total highways checked: {result.get('total_found', 0)}")
 
-        if result.get('untagged_features'):
+        if result.get("untagged_features"):
             print("\n  First 3 examples:")
-            for i, feature in enumerate(result['untagged_features'][:3], 1):
+            for i, feature in enumerate(result["untagged_features"][:3], 1):
                 print(f"  {i}. OSM ID: {feature['id']}")
-                tags = feature.get('current_tags', {})
-                missing = feature.get('missing_tags', [])
+                tags = feature.get("current_tags", {})
+                missing = feature.get("missing_tags", [])
                 print(f"     Tags: {tags}")
                 print(f"     Missing: {', '.join(missing)}")
 
@@ -45,6 +42,7 @@ async def test_cline_integration():
     print("✓ MCP Server is working correctly!")
     print("\nThe server can be used with Cline's MCP integration.")
     print("Note: Ollama/LLM features will use fallback analysis if not available.")
+
 
 if __name__ == "__main__":
     asyncio.run(test_cline_integration())

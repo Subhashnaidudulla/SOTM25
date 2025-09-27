@@ -8,14 +8,12 @@ import json
 import logging
 from typing import Any, Dict, List, Optional
 import asyncio
-from datetime import datetime
 
 from mcp.server import Server
-from mcp.types import Tool, TextContent, ImageContent, EmbeddedResource
+from mcp.types import Tool, TextContent
 from mcp.server.stdio import stdio_server
 import requests
 import overpy
-import geojson
 import ollama
 
 # Import disaster response tools
@@ -23,6 +21,7 @@ from osm_disaster_tools import DisasterResponseTools
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
 
 class OSMServer:
     def __init__(self):
@@ -47,18 +46,18 @@ class OSMServer:
                         "properties": {
                             "query": {
                                 "type": "string",
-                                "description": "Overpass QL query string"
+                                "description": "Overpass QL query string",
                             },
                             "bbox": {
                                 "type": "array",
                                 "description": "Bounding box [south, west, north, east]",
                                 "items": {"type": "number"},
                                 "minItems": 4,
-                                "maxItems": 4
-                            }
+                                "maxItems": 4,
+                            },
                         },
-                        "required": ["query"]
-                    }
+                        "required": ["query"],
+                    },
                 ),
                 Tool(
                     name="analyze_osm_features",
@@ -68,21 +67,26 @@ class OSMServer:
                         "properties": {
                             "features": {
                                 "type": "array",
-                                "description": "GeoJSON features to analyze"
+                                "description": "GeoJSON features to analyze",
                             },
                             "analysis_type": {
                                 "type": "string",
-                                "enum": ["tag_quality", "missing_attributes", "classification", "summary"],
-                                "description": "Type of analysis to perform"
+                                "enum": [
+                                    "tag_quality",
+                                    "missing_attributes",
+                                    "classification",
+                                    "summary",
+                                ],
+                                "description": "Type of analysis to perform",
                             },
                             "model": {
                                 "type": "string",
                                 "description": "LLM model to use (default: phi3:mini)",
-                                "default": "phi3:mini"
-                            }
+                                "default": "phi3:mini",
+                            },
                         },
-                        "required": ["features", "analysis_type"]
-                    }
+                        "required": ["features", "analysis_type"],
+                    },
                 ),
                 Tool(
                     name="find_untagged_features",
@@ -93,16 +97,22 @@ class OSMServer:
                             "bbox": {
                                 "type": "array",
                                 "description": "Bounding box [south, west, north, east]",
-                                "items": {"type": "number"}
+                                "items": {"type": "number"},
                             },
                             "feature_type": {
                                 "type": "string",
-                                "enum": ["amenity", "building", "highway", "shop", "leisure"],
-                                "description": "Type of feature to check"
-                            }
+                                "enum": [
+                                    "amenity",
+                                    "building",
+                                    "highway",
+                                    "shop",
+                                    "leisure",
+                                ],
+                                "description": "Type of feature to check",
+                            },
                         },
-                        "required": ["bbox", "feature_type"]
-                    }
+                        "required": ["bbox", "feature_type"],
+                    },
                 ),
                 Tool(
                     name="reclassify_highways",
@@ -113,16 +123,16 @@ class OSMServer:
                             "bbox": {
                                 "type": "array",
                                 "description": "Bounding box [south, west, north, east]",
-                                "items": {"type": "number"}
+                                "items": {"type": "number"},
                             },
                             "current_class": {
                                 "type": "string",
                                 "description": "Current highway classification (e.g., 'unclassified')",
-                                "default": "unclassified"
-                            }
+                                "default": "unclassified",
+                            },
                         },
-                        "required": ["bbox"]
-                    }
+                        "required": ["bbox"],
+                    },
                 ),
                 Tool(
                     name="generate_mapping_task",
@@ -132,20 +142,20 @@ class OSMServer:
                         "properties": {
                             "area": {
                                 "type": "string",
-                                "description": "Area name or description"
+                                "description": "Area name or description",
                             },
                             "task_type": {
                                 "type": "string",
                                 "enum": ["add_missing", "fix_tags", "verify", "survey"],
-                                "description": "Type of mapping task"
+                                "description": "Type of mapping task",
                             },
                             "features": {
                                 "type": "array",
-                                "description": "Features that need attention"
-                            }
+                                "description": "Features that need attention",
+                            },
                         },
-                        "required": ["area", "task_type"]
-                    }
+                        "required": ["area", "task_type"],
+                    },
                 ),
                 # Disaster Response Tools
                 Tool(
@@ -157,17 +167,23 @@ class OSMServer:
                             "bbox": {
                                 "type": "array",
                                 "description": "Bounding box [south, west, north, east]",
-                                "items": {"type": "number"}
+                                "items": {"type": "number"},
                             },
                             "facility_type": {
                                 "type": "string",
-                                "enum": ["all", "medical", "shelter", "water", "emergency_services"],
+                                "enum": [
+                                    "all",
+                                    "medical",
+                                    "shelter",
+                                    "water",
+                                    "emergency_services",
+                                ],
                                 "description": "Type of emergency facility",
-                                "default": "all"
-                            }
+                                "default": "all",
+                            },
                         },
-                        "required": ["bbox"]
-                    }
+                        "required": ["bbox"],
+                    },
                 ),
                 Tool(
                     name="assess_road_damage",
@@ -178,19 +194,19 @@ class OSMServer:
                             "bbox": {
                                 "type": "array",
                                 "description": "Bounding box [south, west, north, east]",
-                                "items": {"type": "number"}
+                                "items": {"type": "number"},
                             },
                             "before_date": {
                                 "type": "string",
-                                "description": "Date before disaster (YYYY-MM-DD)"
+                                "description": "Date before disaster (YYYY-MM-DD)",
                             },
                             "after_date": {
                                 "type": "string",
-                                "description": "Date after disaster (YYYY-MM-DD)"
-                            }
+                                "description": "Date after disaster (YYYY-MM-DD)",
+                            },
                         },
-                        "required": ["bbox", "before_date", "after_date"]
-                    }
+                        "required": ["bbox", "before_date", "after_date"],
+                    },
                 ),
                 Tool(
                     name="identify_evacuation_routes",
@@ -201,11 +217,11 @@ class OSMServer:
                             "bbox": {
                                 "type": "array",
                                 "description": "Bounding box [south, west, north, east]",
-                                "items": {"type": "number"}
+                                "items": {"type": "number"},
                             }
                         },
-                        "required": ["bbox"]
-                    }
+                        "required": ["bbox"],
+                    },
                 ),
                 Tool(
                     name="rapid_damage_assessment",
@@ -216,16 +232,22 @@ class OSMServer:
                             "bbox": {
                                 "type": "array",
                                 "description": "Bounding box [south, west, north, east]",
-                                "items": {"type": "number"}
+                                "items": {"type": "number"},
                             },
                             "disaster_type": {
                                 "type": "string",
-                                "enum": ["earthquake", "flood", "cyclone", "wildfire", "landslide"],
-                                "description": "Type of disaster"
-                            }
+                                "enum": [
+                                    "earthquake",
+                                    "flood",
+                                    "cyclone",
+                                    "wildfire",
+                                    "landslide",
+                                ],
+                                "description": "Type of disaster",
+                            },
                         },
-                        "required": ["bbox", "disaster_type"]
-                    }
+                        "required": ["bbox", "disaster_type"],
+                    },
                 ),
                 Tool(
                     name="identify_missing_critical",
@@ -236,15 +258,15 @@ class OSMServer:
                             "bbox": {
                                 "type": "array",
                                 "description": "Bounding box [south, west, north, east]",
-                                "items": {"type": "number"}
+                                "items": {"type": "number"},
                             },
                             "disaster_type": {
                                 "type": "string",
-                                "description": "Type of disaster for context"
-                            }
+                                "description": "Type of disaster for context",
+                            },
                         },
-                        "required": ["bbox", "disaster_type"]
-                    }
+                        "required": ["bbox", "disaster_type"],
+                    },
                 ),
                 Tool(
                     name="generate_hot_project",
@@ -255,7 +277,7 @@ class OSMServer:
                             "bbox": {
                                 "type": "array",
                                 "description": "Bounding box [south, west, north, east]",
-                                "items": {"type": "number"}
+                                "items": {"type": "number"},
                             },
                             "disaster_info": {
                                 "type": "object",
@@ -264,12 +286,12 @@ class OSMServer:
                                     "name": {"type": "string"},
                                     "type": {"type": "string"},
                                     "location": {"type": "string"},
-                                    "hashtag": {"type": "string"}
-                                }
-                            }
+                                    "hashtag": {"type": "string"},
+                                },
+                            },
                         },
-                        "required": ["bbox", "disaster_info"]
-                    }
+                        "required": ["bbox", "disaster_info"],
+                    },
                 ),
                 Tool(
                     name="generate_sitrep",
@@ -280,16 +302,16 @@ class OSMServer:
                             "bbox": {
                                 "type": "array",
                                 "description": "Bounding box [south, west, north, east]",
-                                "items": {"type": "number"}
+                                "items": {"type": "number"},
                             },
                             "data": {
                                 "type": "object",
-                                "description": "Current mapping statistics and findings"
-                            }
+                                "description": "Current mapping statistics and findings",
+                            },
                         },
-                        "required": ["bbox"]
-                    }
-                )
+                        "required": ["bbox"],
+                    },
+                ),
             ]
 
         @self.server.call_tool()
@@ -298,8 +320,7 @@ class OSMServer:
 
             if name == "query_overpass":
                 result = await self.query_overpass(
-                    arguments.get("query"),
-                    arguments.get("bbox")
+                    arguments.get("query"), arguments.get("bbox")
                 )
                 return [TextContent(type="text", text=json.dumps(result, indent=2))]
 
@@ -307,21 +328,20 @@ class OSMServer:
                 result = await self.analyze_features(
                     arguments.get("features"),
                     arguments.get("analysis_type"),
-                    arguments.get("model", "phi3:mini")
+                    arguments.get("model", "phi3:mini"),
                 )
                 return [TextContent(type="text", text=result)]
 
             elif name == "find_untagged_features":
                 result = await self.find_untagged(
-                    arguments.get("bbox"),
-                    arguments.get("feature_type")
+                    arguments.get("bbox"), arguments.get("feature_type")
                 )
                 return [TextContent(type="text", text=json.dumps(result, indent=2))]
 
             elif name == "reclassify_highways":
                 result = await self.reclassify_highways(
                     arguments.get("bbox"),
-                    arguments.get("current_class", "unclassified")
+                    arguments.get("current_class", "unclassified"),
                 )
                 return [TextContent(type="text", text=json.dumps(result, indent=2))]
 
@@ -329,15 +349,14 @@ class OSMServer:
                 result = await self.generate_task(
                     arguments.get("area"),
                     arguments.get("task_type"),
-                    arguments.get("features", [])
+                    arguments.get("features", []),
                 )
                 return [TextContent(type="text", text=result)]
 
             # Disaster Response Tools
             elif name == "find_emergency_facilities":
                 result = await self.disaster_tools.find_emergency_facilities(
-                    arguments.get("bbox"),
-                    arguments.get("facility_type", "all")
+                    arguments.get("bbox"), arguments.get("facility_type", "all")
                 )
                 # Execute the query if provided
                 if "query" in result:
@@ -349,7 +368,7 @@ class OSMServer:
                 result = await self.disaster_tools.assess_road_damage(
                     arguments.get("bbox"),
                     arguments.get("before_date"),
-                    arguments.get("after_date")
+                    arguments.get("after_date"),
                 )
                 # Execute the query if provided
                 if "query" in result:
@@ -372,36 +391,34 @@ class OSMServer:
 
             elif name == "rapid_damage_assessment":
                 result = await self.disaster_tools.rapid_damage_assessment(
-                    arguments.get("bbox"),
-                    arguments.get("disaster_type")
+                    arguments.get("bbox"), arguments.get("disaster_type")
                 )
                 return [TextContent(type="text", text=json.dumps(result, indent=2))]
 
             elif name == "identify_missing_critical":
                 result = await self.disaster_tools.identify_missing_critical_features(
-                    arguments.get("bbox"),
-                    arguments.get("disaster_type")
+                    arguments.get("bbox"), arguments.get("disaster_type")
                 )
                 return [TextContent(type="text", text=json.dumps(result, indent=2))]
 
             elif name == "generate_hot_project":
                 result = await self.disaster_tools.generate_hot_tasking_manager_project(
-                    arguments.get("bbox"),
-                    arguments.get("disaster_info", {})
+                    arguments.get("bbox"), arguments.get("disaster_info", {})
                 )
                 return [TextContent(type="text", text=json.dumps(result, indent=2))]
 
             elif name == "generate_sitrep":
                 result = await self.disaster_tools.generate_sitrep(
-                    arguments.get("bbox"),
-                    arguments.get("data", {})
+                    arguments.get("bbox"), arguments.get("data", {})
                 )
                 return [TextContent(type="text", text=result)]
 
             else:
                 raise ValueError(f"Unknown tool: {name}")
 
-    async def query_overpass(self, query: str, bbox: Optional[List[float]] = None) -> Dict:
+    async def query_overpass(
+        self, query: str, bbox: Optional[List[float]] = None
+    ) -> Dict:
         """Execute Overpass API query"""
         try:
             # Clean up the query - remove any existing format/bbox settings
@@ -431,13 +448,16 @@ class OSMServer:
                     osm_data = response.json()
                 except json.JSONDecodeError:
                     # Try XML format if JSON fails
-                    return {"error": "Received non-JSON response from Overpass API", "raw": response.text[:500]}
+                    return {
+                        "error": "Received non-JSON response from Overpass API",
+                        "raw": response.text[:500],
+                    }
                 features = self.osm_to_geojson(osm_data)
                 return {
                     "type": "FeatureCollection",
                     "features": features,
                     "query": query,
-                    "count": len(features)
+                    "count": len(features),
                 }
             else:
                 return {"error": f"Query failed: {response.status_code}"}
@@ -455,7 +475,7 @@ class OSMServer:
                 "type": "Feature",
                 "properties": element.get("tags", {}),
                 "geometry": None,
-                "id": element.get("id")
+                "id": element.get("id"),
             }
 
             # Add OSM metadata
@@ -466,21 +486,20 @@ class OSMServer:
             if element["type"] == "node":
                 feature["geometry"] = {
                     "type": "Point",
-                    "coordinates": [element.get("lon"), element.get("lat")]
+                    "coordinates": [element.get("lon"), element.get("lat")],
                 }
             elif element["type"] == "way" and "geometry" in element:
                 coords = [[g["lon"], g["lat"]] for g in element["geometry"]]
-                feature["geometry"] = {
-                    "type": "LineString",
-                    "coordinates": coords
-                }
+                feature["geometry"] = {"type": "LineString", "coordinates": coords}
 
             if feature["geometry"]:
                 features.append(feature)
 
         return features
 
-    async def analyze_features(self, features: List[Dict], analysis_type: str, model: str) -> str:
+    async def analyze_features(
+        self, features: List[Dict], analysis_type: str, model: str
+    ) -> str:
         """Analyze OSM features using LLM"""
 
         # Prepare context for LLM
@@ -499,7 +518,6 @@ Identify:
 4. Suggestions for improvement
 
 Provide specific recommendations for each feature.""",
-
             "missing_attributes": f"""Review these OpenStreetMap features and identify missing attributes:
 
 {context}
@@ -508,7 +526,6 @@ For each feature, suggest:
 1. Essential missing tags based on feature type
 2. Recommended additional tags for completeness
 3. Context-appropriate attributes based on nearby features""",
-
             "classification": f"""Analyze these OpenStreetMap highway features for potential reclassification:
 
 {context}
@@ -518,7 +535,6 @@ Consider:
 2. Surrounding road network context
 3. Suggested reclassification with reasoning
 4. Priority level for remapping""",
-
             "summary": f"""Provide a mapping summary for these OpenStreetMap features:
 
 {context}
@@ -527,7 +543,7 @@ Include:
 1. Overview of feature types and counts
 2. Data quality assessment
 3. Key issues identified
-4. Recommended mapping priorities"""
+4. Recommended mapping priorities""",
         }
 
         prompt = prompts.get(analysis_type, prompts["summary"])
@@ -536,8 +552,8 @@ Include:
             # Initialize Ollama client if needed with custom timeout
             if not self.ollama_client:
                 self.ollama_client = ollama.Client(
-                    host='http://localhost:11434',  # Default Ollama host
-                    timeout=120  # Increase timeout to 120 seconds
+                    host="http://localhost:11434",  # Default Ollama host
+                    timeout=120,  # Increase timeout to 120 seconds
                 )
 
             # Use Ollama for local LLM inference
@@ -546,17 +562,14 @@ Include:
                 messages=[
                     {
                         "role": "system",
-                        "content": "You are an OpenStreetMap expert helping improve map data quality."
+                        "content": "You are an OpenStreetMap expert helping improve map data quality.",
                     },
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
+                    {"role": "user", "content": prompt},
                 ],
                 options={
                     "temperature": 0.7,
-                    "num_predict": 500  # Limit response length for workshop
-                }
+                    "num_predict": 500,  # Limit response length for workshop
+                },
             )
 
             return response["message"]["content"]
@@ -570,7 +583,9 @@ Include:
         """Prepare feature context for LLM analysis"""
         context_lines = []
 
-        for i, feature in enumerate(features[:10], 1):  # Limit to 10 features for context
+        for i, feature in enumerate(
+            features[:10], 1
+        ):  # Limit to 10 features for context
             props = feature.get("properties", {})
             osm_type = props.get("_osm_type", "unknown")
             osm_id = props.get("_osm_id", "unknown")
@@ -601,7 +616,9 @@ Include:
                 issues.append("Missing 'name' tag for amenity")
 
             if props.get("highway") == "unclassified":
-                issues.append("Highway tagged as 'unclassified' - verify classification")
+                issues.append(
+                    "Highway tagged as 'unclassified' - verify classification"
+                )
 
             if "building" in props and props["building"] == "yes":
                 issues.append("Generic 'building=yes' - consider specific type")
@@ -635,7 +652,7 @@ out geom;""",
 (
   way["highway"="unclassified"];
 );
-out geom;"""
+out geom;""",
         }
 
         query = queries.get(feature_type, queries["amenity"])
@@ -651,30 +668,42 @@ out geom;"""
                 if feature_type == "amenity" and "name" not in props:
                     missing.append("name")
                 if feature_type == "building" and props.get("building") == "yes":
-                    missing.extend(["building:levels", "building:material", "roof:shape"])
-                if feature_type == "highway" and "name" not in props and "ref" not in props:
+                    missing.extend(
+                        ["building:levels", "building:material", "roof:shape"]
+                    )
+                if (
+                    feature_type == "highway"
+                    and "name" not in props
+                    and "ref" not in props
+                ):
                     missing.extend(["name", "ref", "surface", "width"])
 
                 if missing:
-                    untagged.append({
-                        "id": props.get("_osm_id"),
-                        "type": props.get("_osm_type"),
-                        "current_tags": {k: v for k, v in props.items() if not k.startswith("_")},
-                        "missing_tags": missing,
-                        "geometry": feature.get("geometry")
-                    })
+                    untagged.append(
+                        {
+                            "id": props.get("_osm_id"),
+                            "type": props.get("_osm_type"),
+                            "current_tags": {
+                                k: v for k, v in props.items() if not k.startswith("_")
+                            },
+                            "missing_tags": missing,
+                            "geometry": feature.get("geometry"),
+                        }
+                    )
 
             return {
                 "feature_type": feature_type,
                 "bbox": bbox,
                 "total_found": len(result["features"]),
                 "untagged_count": len(untagged),
-                "untagged_features": untagged[:10]  # Limit to 10 for readability
+                "untagged_features": untagged[:10],  # Limit to 10 for readability
             }
 
         return result
 
-    async def reclassify_highways(self, bbox: List[float], current_class: str = "unclassified") -> Dict:
+    async def reclassify_highways(
+        self, bbox: List[float], current_class: str = "unclassified"
+    ) -> Dict:
         """Suggest highway reclassification based on context"""
 
         # Query highways and surrounding context
@@ -711,7 +740,7 @@ out geom;"""
             "current_class": current_class,
             "target_roads_count": len(target_roads),
             "context_roads_count": len(context_roads),
-            "suggestions": suggestions
+            "suggestions": suggestions,
         }
 
     async def suggest_classification(self, road: Dict, context: List[Dict]) -> Dict:
@@ -724,13 +753,13 @@ out geom;"""
             "current_tags": {k: v for k, v in props.items() if not k.startswith("_")},
             "suggested_class": "unclassified",
             "confidence": "low",
-            "reasoning": []
+            "reasoning": [],
         }
 
         # Check various indicators
         name = props.get("name", "")
         ref = props.get("ref", "")
-        maxspeed = props.get("maxspeed", "")
+        props.get("maxspeed", "")
         lanes = props.get("lanes", "")
 
         if ref:
@@ -748,7 +777,9 @@ out geom;"""
 
         return suggestion
 
-    async def generate_task(self, area: str, task_type: str, features: List = None) -> str:
+    async def generate_task(
+        self, area: str, task_type: str, features: List = None
+    ) -> str:
         """Generate a structured mapping task"""
 
         task_templates = {
@@ -837,7 +868,7 @@ Conduct comprehensive field survey to enhance map detail in {area}.
 - Survey forms or mobile editor
 - Camera for documentation
 - Measuring tape for widths
-"""
+""",
         }
 
         return task_templates.get(task_type, task_templates["add_missing"])
@@ -862,15 +893,15 @@ Conduct comprehensive field survey to enhance map detail in {area}.
         """Run the MCP server"""
         async with stdio_server() as (read_stream, write_stream):
             await self.server.run(
-                read_stream,
-                write_stream,
-                self.server.create_initialization_options()
+                read_stream, write_stream, self.server.create_initialization_options()
             )
+
 
 async def main():
     """Main entry point"""
     server = OSMServer()
     await server.run()
+
 
 if __name__ == "__main__":
     asyncio.run(main())

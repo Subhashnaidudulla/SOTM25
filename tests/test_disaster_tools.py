@@ -2,8 +2,8 @@
 """Test disaster response tools functionality"""
 
 import asyncio
-import json
 from osm_disaster_tools import DisasterResponseTools
+
 
 async def test_disaster_tools():
     """Test various disaster response tools"""
@@ -20,7 +20,7 @@ async def test_disaster_tools():
     print("\n1. Testing find_emergency_facilities...")
     try:
         result = await tools.find_emergency_facilities(bbox, "medical")
-        print(f"✓ Medical facilities query generated")
+        print("✓ Medical facilities query generated")
         print(f"  Query type: {result['type']}")
         print(f"  Query length: {len(result['query'])} chars")
     except Exception as e:
@@ -29,12 +29,8 @@ async def test_disaster_tools():
     # Test 2: Assess road damage
     print("\n2. Testing assess_road_damage...")
     try:
-        result = await tools.assess_road_damage(
-            bbox,
-            "2025-01-15",
-            "2025-01-18"
-        )
-        print(f"✓ Road damage assessment prepared")
+        result = await tools.assess_road_damage(bbox, "2025-01-15", "2025-01-18")
+        print("✓ Road damage assessment prepared")
         print(f"  Priority roads: {result['assessment_needed']['priority_roads'][:3]}")
         print(f"  Tags to add: {len(result['assessment_needed']['tags_to_add'])} tags")
     except Exception as e:
@@ -44,9 +40,11 @@ async def test_disaster_tools():
     print("\n3. Testing identify_evacuation_routes...")
     try:
         result = await tools.identify_evacuation_routes(bbox)
-        print(f"✓ Evacuation routes analysis prepared")
+        print("✓ Evacuation routes analysis prepared")
         print(f"  Avoiding: {result['evacuation_considerations']['avoid'][:2]}")
-        print(f"  Prioritizing: {result['evacuation_considerations']['prioritize'][:2]}")
+        print(
+            f"  Prioritizing: {result['evacuation_considerations']['prioritize'][:2]}"
+        )
     except Exception as e:
         print(f"✗ Error: {e}")
 
@@ -65,8 +63,8 @@ async def test_disaster_tools():
     print("\n5. Testing identify_missing_critical_features...")
     try:
         result = await tools.identify_missing_critical_features(bbox, "earthquake")
-        print(f"✓ Missing critical features analysis prepared")
-        features = list(result['missing_checks'].keys())
+        print("✓ Missing critical features analysis prepared")
+        features = list(result["missing_checks"].keys())
         print(f"  Checking for: {features[:3]}")
         print(f"  Importance: {result['missing_checks']['helipads']['importance']}")
     except Exception as e:
@@ -79,10 +77,10 @@ async def test_disaster_tools():
             "name": "Hyderabad Test Emergency",
             "type": "earthquake",
             "location": "Central Hyderabad",
-            "hashtag": "HyderabadEarthquakeTest"
+            "hashtag": "HyderabadEarthquakeTest",
         }
         result = await tools.generate_hot_tasking_manager_project(bbox, disaster_info)
-        print(f"✓ HOT Tasking Manager project generated")
+        print("✓ HOT Tasking Manager project generated")
         print(f"  Project name: {result['project_name']}")
         print(f"  Grid size: {result['tasks']['grid_size']['size']}")
         print(f"  Estimated tasks: {result['tasks']['grid_size']['estimated_tasks']}")
@@ -102,10 +100,10 @@ async def test_disaster_tools():
             "operational_hospitals": 5,
             "shelters": 12,
             "mappers": 15,
-            "hashtag": "TestResponse"
+            "hashtag": "TestResponse",
         }
         result = await tools.generate_sitrep(bbox, data)
-        print(f"✓ Situation report generated")
+        print("✓ Situation report generated")
         print(f"  Report length: {len(result)} chars")
         print(f"  Report sections: {result.count('###')} sections")
     except Exception as e:
@@ -119,18 +117,15 @@ async def test_disaster_tools():
     print("  Testing emergency facilities query on real data...")
 
     import requests
+
     overpass_url = "https://overpass-api.de/api/interpreter"
 
     # Get medical facilities query
     medical_result = await tools.find_emergency_facilities(bbox, "medical")
-    query = medical_result['query']
+    query = medical_result["query"]
 
     try:
-        response = requests.post(
-            overpass_url,
-            data={"data": query},
-            timeout=30
-        )
+        response = requests.post(overpass_url, data={"data": query}, timeout=30)
 
         if response.status_code == 200:
             data = response.json()
@@ -148,6 +143,7 @@ async def test_disaster_tools():
             print(f"✗ Query failed: {response.status_code}")
     except Exception as e:
         print(f"✗ Error executing query: {e}")
+
 
 if __name__ == "__main__":
     print("Starting disaster response tools test...")

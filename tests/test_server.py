@@ -6,7 +6,7 @@ Validates all tools and provides examples for workshop
 
 import asyncio
 import json
-from typing import Dict, Any
+
 
 # Simulated test harness for MCP tools
 class MCPTester:
@@ -22,18 +22,18 @@ class MCPTester:
             {
                 "name": "Find unclassified highways",
                 "query": "way[highway=unclassified]",
-                "bbox": self.test_bbox
+                "bbox": self.test_bbox,
             },
             {
                 "name": "Find unnamed amenities",
                 "query": '(node[amenity][name!~"."]; way[amenity][name!~"."];);',
-                "bbox": self.test_bbox
+                "bbox": self.test_bbox,
             },
             {
                 "name": "Find generic buildings",
                 "query": "way[building=yes]",
-                "bbox": self.test_bbox
-            }
+                "bbox": self.test_bbox,
+            },
         ]
 
         for test in test_cases:
@@ -56,36 +56,47 @@ class MCPTester:
                 "properties": {
                     "highway": "unclassified",
                     "_osm_type": "way",
-                    "_osm_id": "123456"
+                    "_osm_id": "123456",
                 },
                 "geometry": {
                     "type": "LineString",
-                    "coordinates": [[-0.1277, 51.5073], [-0.1270, 51.5080]]
-                }
+                    "coordinates": [[-0.1277, 51.5073], [-0.1270, 51.5080]],
+                },
             },
             {
                 "type": "Feature",
                 "properties": {
                     "building": "yes",
                     "_osm_type": "way",
-                    "_osm_id": "789012"
+                    "_osm_id": "789012",
                 },
                 "geometry": {
                     "type": "Polygon",
-                    "coordinates": [[[-0.1276, 51.5074], [-0.1275, 51.5074],
-                                   [-0.1275, 51.5075], [-0.1276, 51.5075],
-                                   [-0.1276, 51.5074]]]
-                }
-            }
+                    "coordinates": [
+                        [
+                            [-0.1276, 51.5074],
+                            [-0.1275, 51.5074],
+                            [-0.1275, 51.5075],
+                            [-0.1276, 51.5075],
+                            [-0.1276, 51.5074],
+                        ]
+                    ],
+                },
+            },
         ]
 
-        analysis_types = ["tag_quality", "missing_attributes", "classification", "summary"]
+        analysis_types = [
+            "tag_quality",
+            "missing_attributes",
+            "classification",
+            "summary",
+        ]
 
         for analysis_type in analysis_types:
             print(f"  - Testing {analysis_type} analysis")
             # Would call analyze_osm_features tool
             print(f"    Features: {len(sample_features)} items")
-            print(f"    Model: mistral")
+            print("    Model: mistral")
 
         return True
 
@@ -121,7 +132,7 @@ class MCPTester:
 
         for task_type in task_types:
             print(f"  - Generating {task_type} task")
-            print(f"    Area: Central London Test Area")
+            print("    Area: Central London Test Area")
             # Would call generate_mapping_task tool
 
         return True
@@ -137,7 +148,7 @@ class MCPTester:
             self.test_analyze_features(),
             self.test_find_untagged(),
             self.test_reclassify_highways(),
-            self.test_generate_tasks()
+            self.test_generate_tasks(),
         ]
 
         results = await asyncio.gather(*tests)
@@ -159,6 +170,7 @@ class MCPTester:
 
         return all(results)
 
+
 def print_example_usage():
     """Print example usage for workshop participants"""
     print("\n" + "=" * 60)
@@ -171,8 +183,8 @@ def print_example_usage():
             "tool": "query_overpass",
             "params": {
                 "query": "way[highway=unclassified]",
-                "bbox": [51.5, -0.13, 51.51, -0.12]
-            }
+                "bbox": [51.5, -0.13, 51.51, -0.12],
+            },
         },
         {
             "description": "Analyze features with AI",
@@ -180,24 +192,21 @@ def print_example_usage():
             "params": {
                 "features": "[...feature array...]",
                 "analysis_type": "tag_quality",
-                "model": "mistral"
-            }
+                "model": "mistral",
+            },
         },
         {
             "description": "Find missing tags",
             "tool": "find_untagged_features",
-            "params": {
-                "bbox": [51.5, -0.13, 51.51, -0.12],
-                "feature_type": "amenity"
-            }
+            "params": {"bbox": [51.5, -0.13, 51.51, -0.12], "feature_type": "amenity"},
         },
         {
             "description": "Suggest road reclassification",
             "tool": "reclassify_highways",
             "params": {
                 "bbox": [51.5, -0.13, 51.51, -0.12],
-                "current_class": "unclassified"
-            }
+                "current_class": "unclassified",
+            },
         },
         {
             "description": "Generate mapping task",
@@ -205,16 +214,17 @@ def print_example_usage():
             "params": {
                 "area": "Workshop Area",
                 "task_type": "fix_tags",
-                "features": []
-            }
-        }
+                "features": [],
+            },
+        },
     ]
 
     for i, example in enumerate(examples, 1):
         print(f"\nExample {i}: {example['description']}")
         print(f"Tool: {example['tool']}")
-        print(f"Parameters:")
-        print(json.dumps(example['params'], indent=2))
+        print("Parameters:")
+        print(json.dumps(example["params"], indent=2))
+
 
 def print_workshop_checklist():
     """Print setup checklist for workshop"""
@@ -230,7 +240,7 @@ def print_workshop_checklist():
         "Claude Desktop configured with MCP server",
         "Internet connection for Overpass API",
         "Test area selected with bbox coordinates",
-        "Example queries ready"
+        "Example queries ready",
     ]
 
     for item in checklist:
@@ -242,7 +252,9 @@ def print_workshop_checklist():
     print("   - prompt_templates.yaml: AI prompt engineering")
     print("   - test_server.py: This test script")
 
+
 if __name__ == "__main__":
+
     async def main():
         tester = MCPTester()
         await tester.run_all_tests()

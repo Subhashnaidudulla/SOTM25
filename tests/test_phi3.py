@@ -11,9 +11,7 @@ client = ollama.Client(timeout=30)  # Using Cline's 30 second timeout
 try:
     start = time.time()
     response = client.generate(
-        model="phi3:mini",
-        prompt="Say hello",
-        options={"num_predict": 10}
+        model="phi3:mini", prompt="Say hello", options={"num_predict": 10}
     )
     elapsed = time.time() - start
 

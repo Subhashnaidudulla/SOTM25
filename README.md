@@ -28,6 +28,29 @@ ollama pull mistral
 ollama pull phi3
 ```
 
+## Running with Local AI
+
+Use the Local AI CLI tools to run the server with local models:
+
+1. **From the osm-mcp directory**, run with Ollama:
+```bash
+../local-ai-cli/scripts/run_anyapp_with_localai.sh --app osm --service ollama
+```
+
+2. Or run with LM Studio:
+```bash
+../local-ai-cli/scripts/run_anyapp_with_localai.sh --app osm --service lmstudio
+```
+
+3. For generic usage with any local AI service:
+```bash
+# From osm-mcp directory:
+../local-ai-cli/scripts/run_anyapp_with_localai.sh --service ollama "OSM Server" uv run python mcp/osm_mcp_server.py
+../local-ai-cli/scripts/run_anyapp_with_localai.sh --service lmstudio "OSM Server" uv run python mcp/osm_mcp_server.py
+```
+
+4. For other local AI tools and scripts, see the [local-ai-cli README](../local-ai-cli/README.md).
+
 3. Configure MCP in Claude Desktop:
 Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
 ```json

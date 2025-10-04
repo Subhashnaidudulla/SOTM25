@@ -4,6 +4,7 @@
 import ollama
 import time
 
+
 def test_ollama_connection():
     """Test different timeout configurations"""
 
@@ -17,7 +18,7 @@ def test_ollama_connection():
         response = client.chat(
             model="mistral:7b",
             messages=[{"role": "user", "content": "Say hello in 5 words"}],
-            options={"num_predict": 10}
+            options={"num_predict": 10},
         )
         elapsed = time.time() - start
         print(f"   ✓ Success in {elapsed:.2f} seconds")
@@ -32,14 +33,11 @@ def test_ollama_connection():
     print("2. Testing with extended timeout (120 seconds)...")
     try:
         start = time.time()
-        client = ollama.Client(
-            host='http://localhost:11434',
-            timeout=120
-        )
+        client = ollama.Client(host="http://localhost:11434", timeout=120)
         response = client.chat(
             model="mistral:7b",
             messages=[{"role": "user", "content": "Say hello in 5 words"}],
-            options={"num_predict": 10}
+            options={"num_predict": 10},
         )
         elapsed = time.time() - start
         print(f"   ✓ Success in {elapsed:.2f} seconds")
@@ -56,7 +54,7 @@ def test_ollama_connection():
         client = ollama.Client(timeout=60)
         models = client.list()
         print("   Available models:")
-        for model in models.get('models', []):
+        for model in models.get("models", []):
             print(f"   - {model.get('name', 'unknown')}")
     except Exception as e:
         print(f"   ✗ Failed to list models: {e}")
@@ -69,9 +67,7 @@ def test_ollama_connection():
         start = time.time()
         client = ollama.Client(timeout=120)
         response = client.generate(
-            model="mistral:7b",
-            prompt="Hello",
-            options={"num_predict": 5}
+            model="mistral:7b", prompt="Hello", options={"num_predict": 5}
         )
         elapsed = time.time() - start
         print(f"   ✓ Success in {elapsed:.2f} seconds")
@@ -79,6 +75,7 @@ def test_ollama_connection():
     except Exception as e:
         elapsed = time.time() - start
         print(f"   ✗ Failed after {elapsed:.2f} seconds: {e}")
+
 
 if __name__ == "__main__":
     test_ollama_connection()

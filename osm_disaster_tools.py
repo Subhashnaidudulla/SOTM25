@@ -4,10 +4,10 @@ OpenStreetMap Disaster Response Tools Extension
 For emergency mapping and humanitarian response
 """
 
-import json
-from typing import Any, Dict, List, Optional
-from datetime import datetime, timedelta
+from typing import Dict, List
+from datetime import datetime
 import math
+
 
 class DisasterResponseTools:
     """Tools for OSM disaster mapping and emergency response"""
@@ -15,13 +15,20 @@ class DisasterResponseTools:
     def __init__(self):
         self.priority_features = {
             "critical": ["hospital", "emergency", "fire_station", "police"],
-            "shelter": ["evacuation_center", "shelter", "refugee_site", "community_centre"],
+            "shelter": [
+                "evacuation_center",
+                "shelter",
+                "refugee_site",
+                "community_centre",
+            ],
             "water": ["drinking_water", "water_well", "water_tank", "spring"],
             "access": ["highway", "bridge", "ford", "barrier"],
-            "communication": ["tower", "antenna", "telecommunication"]
+            "communication": ["tower", "antenna", "telecommunication"],
         }
 
-    async def find_emergency_facilities(self, bbox: List[float], facility_type: str = "all") -> Dict:
+    async def find_emergency_facilities(
+        self, bbox: List[float], facility_type: str = "all"
+    ) -> Dict:
         """Find emergency facilities in disaster area"""
 
         queries = {
@@ -35,7 +42,6 @@ class DisasterResponseTools:
   way["healthcare"];
 );
 out geom;""",
-
             "shelter": f"""[out:json][bbox:{bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]}];
 (
   node["amenity"="shelter"];
@@ -46,7 +52,6 @@ out geom;""",
   way["amenity"="school"];
 );
 out geom;""",
-
             "water": f"""[out:json][bbox:{bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]}];
 (
   node["amenity"="drinking_water"];
@@ -55,7 +60,6 @@ out geom;""",
   node["natural"="spring"]["drinking_water"="yes"];
 );
 out geom;""",
-
             "emergency_services": f"""[out:json][bbox:{bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]}];
 (
   node["amenity"="fire_station"];
@@ -64,7 +68,7 @@ out geom;""",
   way["amenity"="fire_station"];
   way["amenity"="police"];
 );
-out geom;"""
+out geom;""",
         }
 
         if facility_type == "all":
@@ -81,9 +85,14 @@ out geom;"""
 out geom;"""
             return {"query": combined_query, "type": "all_emergency_facilities"}
 
-        return {"query": queries.get(facility_type, queries["medical"]), "type": facility_type}
+        return {
+            "query": queries.get(facility_type, queries["medical"]),
+            "type": facility_type,
+        }
 
-    async def assess_road_damage(self, bbox: List[float], before_date: str, after_date: str) -> Dict:
+    async def assess_road_damage(
+        self, bbox: List[float], before_date: str, after_date: str
+    ) -> Dict:
         """Identify potentially damaged roads needing survey"""
 
         # Query for all roads
@@ -102,25 +111,29 @@ out geom;"""
                     "bridge damage",
                     "landslides",
                     "flooding",
-                    "surface damage"
+                    "surface damage",
                 ],
                 "priority_roads": [
-                    "trunk", "primary", "secondary",  # Main roads
-                    "tertiary"  # Important connectors
+                    "trunk",
+                    "primary",
+                    "secondary",  # Main roads
+                    "tertiary",  # Important connectors
                 ],
                 "tags_to_add": [
                     "impassable=yes/no",
                     "flood_prone=yes",
                     "damaged=yes + damage:date",
                     "smoothness=very_bad/impassable",
-                    "temporary:access=no"
-                ]
+                    "temporary:access=no",
+                ],
             },
             "before_date": before_date,
-            "after_date": after_date
+            "after_date": after_date,
         }
 
-    async def identify_evacuation_routes(self, bbox: List[float], destination_points: List[Dict] = None) -> Dict:
+    async def identify_evacuation_routes(
+        self, bbox: List[float], destination_points: List[Dict] = None
+    ) -> Dict:
         """Identify and validate evacuation routes"""
 
         # Get major roads suitable for evacuation
@@ -146,9 +159,22 @@ out geom;"""
             "roads_query": roads_query,
             "obstacles_query": obstacles_query,
             "evacuation_considerations": {
-                "avoid": ["flood_prone areas", "bridges in poor condition", "narrow roads"],
-                "prioritize": ["wide roads", "multiple lanes", "direct routes", "elevated roads"],
-                "checkpoints_needed": ["major intersections", "bridge crossings", "capacity bottlenecks"]
+                "avoid": [
+                    "flood_prone areas",
+                    "bridges in poor condition",
+                    "narrow roads",
+                ],
+                "prioritize": [
+                    "wide roads",
+                    "multiple lanes",
+                    "direct routes",
+                    "elevated roads",
+                ],
+                "checkpoints_needed": [
+                    "major intersections",
+                    "bridge crossings",
+                    "capacity bottlenecks",
+                ],
             },
             "recommended_tags": {
                 "evacuation_route": "yes/primary/secondary",
@@ -156,47 +182,83 @@ out geom;"""
                 "width": "road width in meters",
                 "lanes": "number of lanes",
                 "surface": "road surface type",
-                "flood_prone": "yes/no"
-            }
+                "flood_prone": "yes/no",
+            },
         }
 
-    async def rapid_damage_assessment(self, bbox: List[float], disaster_type: str) -> Dict:
+    async def rapid_damage_assessment(
+        self, bbox: List[float], disaster_type: str
+    ) -> Dict:
         """Generate rapid damage assessment mapping tasks"""
 
         disaster_priorities = {
             "earthquake": {
                 "priority_1": ["hospitals", "schools", "bridges", "tall buildings"],
-                "priority_2": ["residential areas", "power infrastructure", "water systems"],
+                "priority_2": [
+                    "residential areas",
+                    "power infrastructure",
+                    "water systems",
+                ],
                 "priority_3": ["commercial buildings", "roads", "religious buildings"],
-                "tags_needed": ["building:condition", "damage", "collapse:date"]
+                "tags_needed": ["building:condition", "damage", "collapse:date"],
             },
             "flood": {
                 "priority_1": ["evacuation routes", "shelters", "bridges", "hospitals"],
                 "priority_2": ["residential areas", "water sources", "power stations"],
                 "priority_3": ["agricultural areas", "roads", "commercial areas"],
-                "tags_needed": ["flood:level", "flooded", "impassable", "evacuation:status"]
+                "tags_needed": [
+                    "flood:level",
+                    "flooded",
+                    "impassable",
+                    "evacuation:status",
+                ],
             },
             "cyclone": {
-                "priority_1": ["shelters", "hospitals", "evacuation routes", "emergency services"],
-                "priority_2": ["power lines", "communication towers", "residential areas"],
+                "priority_1": [
+                    "shelters",
+                    "hospitals",
+                    "evacuation routes",
+                    "emergency services",
+                ],
+                "priority_2": [
+                    "power lines",
+                    "communication towers",
+                    "residential areas",
+                ],
                 "priority_3": ["commercial areas", "agricultural areas", "forests"],
-                "tags_needed": ["roof:damaged", "building:collapsed", "power:status", "debris"]
+                "tags_needed": [
+                    "roof:damaged",
+                    "building:collapsed",
+                    "power:status",
+                    "debris",
+                ],
             },
             "wildfire": {
-                "priority_1": ["evacuation routes", "hospitals", "residential areas at risk"],
+                "priority_1": [
+                    "evacuation routes",
+                    "hospitals",
+                    "residential areas at risk",
+                ],
                 "priority_2": ["fire breaks", "water sources", "shelters"],
                 "priority_3": ["forests", "agricultural areas", "power infrastructure"],
-                "tags_needed": ["fire:damage", "evacuation:required", "burned:date", "threatened"]
+                "tags_needed": [
+                    "fire:damage",
+                    "evacuation:required",
+                    "burned:date",
+                    "threatened",
+                ],
             },
             "landslide": {
                 "priority_1": ["roads", "residential areas", "hospitals", "schools"],
                 "priority_2": ["bridges", "power lines", "water systems"],
                 "priority_3": ["agricultural areas", "forests", "commercial areas"],
-                "tags_needed": ["blocked", "landslide:date", "impassable", "unstable"]
-            }
+                "tags_needed": ["blocked", "landslide:date", "impassable", "unstable"],
+            },
         }
 
-        priorities = disaster_priorities.get(disaster_type, disaster_priorities["earthquake"])
+        priorities = disaster_priorities.get(
+            disaster_type, disaster_priorities["earthquake"]
+        )
 
         # Generate queries for priority features
         queries = []
@@ -225,73 +287,96 @@ out geom;""")
             "disaster_type": disaster_type,
             "priorities": priorities,
             "queries": queries,
-            "mapping_tasks": self._generate_mapping_tasks(bbox, disaster_type, priorities)
+            "mapping_tasks": self._generate_mapping_tasks(
+                bbox, disaster_type, priorities
+            ),
         }
 
-    def _generate_mapping_tasks(self, bbox: List[float], disaster_type: str, priorities: Dict) -> List[Dict]:
+    def _generate_mapping_tasks(
+        self, bbox: List[float], disaster_type: str, priorities: Dict
+    ) -> List[Dict]:
         """Generate specific mapping tasks for disaster response"""
 
         tasks = []
 
         # Task 1: Immediate assessment
-        tasks.append({
-            "priority": "URGENT",
-            "task": "Assess critical infrastructure",
-            "features": priorities["priority_1"],
-            "instructions": [
-                "Check if facilities are operational",
-                "Mark damaged/destroyed buildings",
-                "Identify blocked access routes",
-                "Note available capacity"
-            ],
-            "required_tags": priorities["tags_needed"]
-        })
+        tasks.append(
+            {
+                "priority": "URGENT",
+                "task": "Assess critical infrastructure",
+                "features": priorities["priority_1"],
+                "instructions": [
+                    "Check if facilities are operational",
+                    "Mark damaged/destroyed buildings",
+                    "Identify blocked access routes",
+                    "Note available capacity",
+                ],
+                "required_tags": priorities["tags_needed"],
+            }
+        )
 
         # Task 2: Access routes
-        tasks.append({
-            "priority": "HIGH",
-            "task": "Map evacuation and access routes",
-            "features": ["highways", "bridges", "barriers"],
-            "instructions": [
-                "Identify blocked roads",
-                "Mark impassable sections",
-                "Find alternative routes",
-                "Note road conditions"
-            ],
-            "required_tags": ["impassable", "access", "surface:condition"]
-        })
+        tasks.append(
+            {
+                "priority": "HIGH",
+                "task": "Map evacuation and access routes",
+                "features": ["highways", "bridges", "barriers"],
+                "instructions": [
+                    "Identify blocked roads",
+                    "Mark impassable sections",
+                    "Find alternative routes",
+                    "Note road conditions",
+                ],
+                "required_tags": ["impassable", "access", "surface:condition"],
+            }
+        )
 
         # Task 3: Resources
-        tasks.append({
-            "priority": "HIGH",
-            "task": "Locate emergency resources",
-            "features": ["water sources", "shelters", "medical supplies", "food distribution"],
-            "instructions": [
-                "Map operational water points",
-                "Identify shelter capacity",
-                "Mark distribution centers",
-                "Note operating hours"
-            ],
-            "required_tags": ["operational_status", "capacity", "opening_hours:emergency"]
-        })
+        tasks.append(
+            {
+                "priority": "HIGH",
+                "task": "Locate emergency resources",
+                "features": [
+                    "water sources",
+                    "shelters",
+                    "medical supplies",
+                    "food distribution",
+                ],
+                "instructions": [
+                    "Map operational water points",
+                    "Identify shelter capacity",
+                    "Mark distribution centers",
+                    "Note operating hours",
+                ],
+                "required_tags": [
+                    "operational_status",
+                    "capacity",
+                    "opening_hours:emergency",
+                ],
+            }
+        )
 
         # Task 4: Damage extent
-        tasks.append({
-            "priority": "MEDIUM",
-            "task": "Document damage extent",
-            "features": priorities["priority_2"],
-            "instructions": [
-                "Map affected areas",
-                "Estimate damage levels",
-                "Count affected buildings",
-                "Identify hazards"
-            ],
-            "required_tags": ["damage:assessment", "affected:date", "hazard"]
-        })
+        tasks.append(
+            {
+                "priority": "MEDIUM",
+                "task": "Document damage extent",
+                "features": priorities["priority_2"],
+                "instructions": [
+                    "Map affected areas",
+                    "Estimate damage levels",
+                    "Count affected buildings",
+                    "Identify hazards",
+                ],
+                "required_tags": ["damage:assessment", "affected:date", "hazard"],
+            }
+        )
 
         return tasks
 
-    async def identify_missing_critical_features(self, bbox: List[float], disaster_type: str) -> Dict:
+    async def identify_missing_critical_features(
+        self, bbox: List[float], disaster_type: str
+    ) -> Dict:
         """Identify critical features that are unmapped"""
 
         # Check for missing emergency facilities
@@ -303,7 +388,7 @@ out geom;""")
   way["aeroway"="helipad"];
 );
 out count;""",
-                "importance": "Critical for emergency evacuation and supply delivery"
+                "importance": "Critical for emergency evacuation and supply delivery",
             },
             "water_sources": {
                 "query": f"""[out:json][bbox:{bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]}];
@@ -312,7 +397,7 @@ out count;""",
   node["man_made"~"water_well|water_tank"];
 );
 out count;""",
-                "importance": "Essential for survival"
+                "importance": "Essential for survival",
             },
             "communication": {
                 "query": f"""[out:json][bbox:{bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]}];
@@ -321,7 +406,7 @@ out count;""",
   node["amenity"="telephone"];
 );
 out count;""",
-                "importance": "Critical for coordination"
+                "importance": "Critical for coordination",
             },
             "assembly_points": {
                 "query": f"""[out:json][bbox:{bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]}];
@@ -329,8 +414,8 @@ out count;""",
   node["emergency"="assembly_point"];
 );
 out count;""",
-                "importance": "Essential for organized evacuation"
-            }
+                "importance": "Essential for organized evacuation",
+            },
         }
 
         return {
@@ -340,11 +425,13 @@ out count;""",
                 "helipads": "Look for H markings on roofs, sports fields, or parking lots",
                 "water_sources": "Check for public taps, wells, tanks, springs",
                 "communication": "Map cell towers, radio masts, public phones",
-                "assembly_points": "Usually at schools, parks, community centers"
-            }
+                "assembly_points": "Usually at schools, parks, community centers",
+            },
         }
 
-    async def generate_hot_tasking_manager_project(self, bbox: List[float], disaster_info: Dict) -> Dict:
+    async def generate_hot_tasking_manager_project(
+        self, bbox: List[float], disaster_info: Dict
+    ) -> Dict:
         """Generate HOT Tasking Manager compatible project definition"""
 
         return {
@@ -359,30 +446,30 @@ out count;""",
                     "beginners": [
                         "Map buildings and mark if damaged/collapsed",
                         "Trace roads and mark if blocked",
-                        "Add evacuation centers and shelters"
+                        "Add evacuation centers and shelters",
                     ],
                     "intermediate": [
                         "Map healthcare facilities and their status",
                         "Identify water sources",
-                        "Map bridges and assess condition"
+                        "Map bridges and assess condition",
                     ],
                     "advanced": [
                         "Validate evacuation routes",
                         "Map complex infrastructure",
-                        "Quality check and fix topology"
-                    ]
-                }
+                        "Quality check and fix topology",
+                    ],
+                },
             },
             "changeset_tags": {
                 "comment": f"#{disaster_info.get('hashtag', 'DisasterResponse')} response mapping",
                 "source": "post-disaster survey;aerial imagery",
-                "disaster": disaster_info.get('type', 'emergency')
+                "disaster": disaster_info.get("type", "emergency"),
             },
             "imagery": {
                 "pre_disaster": "Latest clear imagery before event",
                 "post_disaster": "Most recent imagery available",
-                "recommendation": "Compare before/after to identify changes"
-            }
+                "recommendation": "Compare before/after to identify changes",
+            },
         }
 
     def _calculate_grid_size(self, bbox: List[float]) -> Dict:
@@ -410,10 +497,12 @@ out count;""",
         return {
             "size": grid_size,
             "estimated_tasks": estimated_tasks,
-            "area_sq_km": round(area_sq_km, 2)
+            "area_sq_km": round(area_sq_km, 2),
         }
 
-    def _haversine_distance(self, lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    def _haversine_distance(
+        self, lat1: float, lon1: float, lat2: float, lon2: float
+    ) -> float:
         """Calculate distance between two points in kilometers"""
         R = 6371  # Earth's radius in kilometers
 
@@ -422,8 +511,11 @@ out count;""",
         delta_lat = math.radians(lat2 - lat1)
         delta_lon = math.radians(lon2 - lon1)
 
-        a = math.sin(delta_lat/2)**2 + math.cos(lat1_rad) * math.cos(lat2_rad) * math.sin(delta_lon/2)**2
-        c = 2 * math.atan2(math.sqrt(a), math.sqrt(1-a))
+        a = (
+            math.sin(delta_lat / 2) ** 2
+            + math.cos(lat1_rad) * math.cos(lat2_rad) * math.sin(delta_lon / 2) ** 2
+        )
+        c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
         return R * c
 
@@ -432,29 +524,29 @@ out count;""",
 
         template = f"""
 # SITUATION REPORT - OSM Emergency Mapping
-## Date: {datetime.now().strftime('%Y-%m-%d %H:%M UTC')}
+## Date: {datetime.now().strftime("%Y-%m-%d %H:%M UTC")}
 ## Area: Bbox {bbox}
 
 ### MAPPING PROGRESS
-- Buildings mapped: {data.get('buildings_mapped', 'TBD')}
-- Roads assessed: {data.get('roads_assessed', 'TBD')} km
-- Critical facilities identified: {data.get('facilities_count', 'TBD')}
+- Buildings mapped: {data.get("buildings_mapped", "TBD")}
+- Roads assessed: {data.get("roads_assessed", "TBD")} km
+- Critical facilities identified: {data.get("facilities_count", "TBD")}
 
 ### CRITICAL FINDINGS
-- Blocked roads: {data.get('blocked_roads', 'TBD')}
-- Damaged bridges: {data.get('damaged_bridges', 'TBD')}
-- Operational hospitals: {data.get('operational_hospitals', 'TBD')}
-- Available shelters: {data.get('shelters', 'TBD')}
+- Blocked roads: {data.get("blocked_roads", "TBD")}
+- Damaged bridges: {data.get("damaged_bridges", "TBD")}
+- Operational hospitals: {data.get("operational_hospitals", "TBD")}
+- Available shelters: {data.get("shelters", "TBD")}
 
 ### URGENT MAPPING NEEDS
-1. {data.get('priority_1', 'Assess remaining healthcare facilities')}
-2. {data.get('priority_2', 'Map evacuation routes')}
-3. {data.get('priority_3', 'Identify water sources')}
+1. {data.get("priority_1", "Assess remaining healthcare facilities")}
+2. {data.get("priority_2", "Map evacuation routes")}
+3. {data.get("priority_3", "Identify water sources")}
 
 ### COORDINATION
-- Active mappers: {data.get('mappers', 'TBD')}
-- Changeset hashtag: #{data.get('hashtag', 'DisasterResponse')}
-- Tasking Manager: {data.get('tm_url', 'TBD')}
+- Active mappers: {data.get("mappers", "TBD")}
+- Changeset hashtag: #{data.get("hashtag", "DisasterResponse")}
+- Tasking Manager: {data.get("tm_url", "TBD")}
 
 ### NEXT 24 HOURS PRIORITIES
 1. Complete critical infrastructure assessment

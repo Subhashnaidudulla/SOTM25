@@ -6,13 +6,11 @@ Works with any LLM backend (Ollama, OpenAI, etc.)
 
 import asyncio
 import json
-from typing import Dict, Any, List
-import subprocess
 import sys
 
 from mcp import Client
 from mcp.client.stdio import stdio_client
-import ollama
+
 
 class OSMMCPClient:
     def __init__(self, server_script_path: str):
@@ -26,7 +24,7 @@ class OSMMCPClient:
         server_params = {
             "command": sys.executable,
             "args": [self.server_path],
-            "env": {}
+            "env": {},
         }
 
         self.client = Client("osm-mcp-client", "1.0.0")
@@ -44,9 +42,9 @@ class OSMMCPClient:
 
     async def interactive_session(self, session):
         """Run an interactive session with the MCP server"""
-        print("\n" + "="*60)
+        print("\n" + "=" * 60)
         print("OSM MCP Client - Interactive Mode")
-        print("="*60)
+        print("=" * 60)
         print("\nAvailable commands:")
         print("  1. query <overpass_query> - Run Overpass query")
         print("  2. analyze <analysis_type> - Analyze features")
@@ -90,7 +88,9 @@ class OSMMCPClient:
                     await self.generate_task(session, args)
 
                 else:
-                    print(f"Unknown command: {command}. Type 'help' for available commands.")
+                    print(
+                        f"Unknown command: {command}. Type 'help' for available commands."
+                    )
 
             except KeyboardInterrupt:
                 print("\nUse 'quit' to exit")
@@ -102,7 +102,9 @@ class OSMMCPClient:
         if not query:
             query = input("Enter Overpass query: ")
 
-        bbox_str = input("Enter bbox (south,west,north,east) or press Enter for London: ")
+        bbox_str = input(
+            "Enter bbox (south,west,north,east) or press Enter for London: "
+        )
         bbox = [51.5, -0.13, 51.51, -0.12]  # Default London
 
         if bbox_str:
@@ -114,24 +116,25 @@ class OSMMCPClient:
         print(f"\nQuerying: {query[:50]}...")
 
         result = await session.call_tool(
-            "query_overpass",
-            arguments={"query": query, "bbox": bbox}
+            "query_overpass", arguments={"query": query, "bbox": bbox}
         )
 
         # Parse and display results
         data = json.loads(result.content[0].text)
         print(f"\nFound {data.get('count', 0)} features")
 
-        if 'features' in data and data['features']:
+        if "features" in data and data["features"]:
             print("\nFirst 3 features:")
-            for feature in data['features'][:3]:
-                props = feature.get('properties', {})
+            for feature in data["features"][:3]:
+                props = feature.get("properties", {})
                 print(f"  - {props.get('_osm_type')}/{props.get('_osm_id')}: {props}")
 
     async def analyze_features(self, session, analysis_type: str):
         """Analyze features with AI"""
         if not analysis_type:
-            print("Analysis types: tag_quality, missing_attributes, classification, summary")
+            print(
+                "Analysis types: tag_quality, missing_attributes, classification, summary"
+            )
             analysis_type = input("Enter analysis type: ")
 
         # Get features from last query or ask for new query
@@ -159,11 +162,13 @@ class OSMMCPClient:
 
         result = await session.call_tool(
             "find_untagged_features",
-            arguments={"bbox": bbox, "feature_type": feature_type}
+            arguments={"bbox": bbox, "feature_type": feature_type},
         )
 
         data = json.loads(result.content[0].text)
-        print(f"\nFound {data.get('untagged_count', 0)} untagged {feature_type} features")
+        print(
+            f"\nFound {data.get('untagged_count', 0)} untagged {feature_type} features"
+        )
 
     async def reclassify_highways(self, session):
         """Suggest highway reclassification"""
@@ -178,14 +183,14 @@ class OSMMCPClient:
 
         result = await session.call_tool(
             "reclassify_highways",
-            arguments={"bbox": bbox, "current_class": "unclassified"}
+            arguments={"bbox": bbox, "current_class": "unclassified"},
         )
 
         data = json.loads(result.content[0].text)
         print(f"\nAnalyzed {data.get('target_roads_count', 0)} roads")
 
-        if 'suggestions' in data:
-            for suggestion in data['suggestions'][:3]:
+        if "suggestions" in data:
+            for suggestion in data["suggestions"][:3]:
                 print(f"\n  Road {suggestion.get('id')}:")
                 print(f"    Suggested: {suggestion.get('suggested_class')}")
                 print(f"    Confidence: {suggestion.get('confidence')}")
@@ -203,8 +208,8 @@ class OSMMCPClient:
             arguments={
                 "area": area or "Workshop Area",
                 "task_type": task_type,
-                "features": []
-            }
+                "features": [],
+            },
         )
 
         print("\nGenerated Task:")
@@ -212,9 +217,9 @@ class OSMMCPClient:
 
     async def show_help(self):
         """Show detailed help"""
-        print("\n" + "="*60)
+        print("\n" + "=" * 60)
         print("OSM MCP Client - Help")
-        print("="*60)
+        print("=" * 60)
 
         for tool_name, tool in self.tools.items():
             print(f"\n{tool_name}:")
@@ -226,6 +231,7 @@ class OSMMCPClient:
                     required = param in tool.inputSchema.get("required", [])
                     req_str = " (required)" if required else " (optional)"
                     print(f"    - {param}{req_str}: {details.get('description', '')}")
+
 
 async def main():
     # Path to your MCP server
@@ -239,6 +245,7 @@ async def main():
         print("\nGoodbye!")
     except Exception as e:
         print(f"Error: {e}")
+
 
 if __name__ == "__main__":
     asyncio.run(main())

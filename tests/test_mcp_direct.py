@@ -4,6 +4,7 @@
 import asyncio
 import json
 
+
 async def test_mcp():
     from osm_mcp_server import OSMServer
 
@@ -14,11 +15,10 @@ async def test_mcp():
     print("Testing: Find unclassified highways in Hyderabad area...")
 
     result = await server.find_untagged(
-        bbox=[17.2, 78.3, 17.6, 78.6],
-        feature_type="highway"
+        bbox=[17.2, 78.3, 17.6, 78.6], feature_type="highway"
     )
 
-    print(f"\nResult:")
+    print("\nResult:")
     print(json.dumps(result, indent=2))
 
     if "untagged_features" in result and result["untagged_features"]:
@@ -28,6 +28,7 @@ async def test_mcp():
             print(f"{i}. OSM ID: {feature.get('id')}")
             print(f"   Current tags: {feature.get('current_tags')}")
             print(f"   Missing tags: {feature.get('missing_tags')}")
+
 
 if __name__ == "__main__":
     asyncio.run(test_mcp())

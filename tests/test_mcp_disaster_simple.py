@@ -2,8 +2,8 @@
 """Simple test to verify MCP server disaster tools are available"""
 
 import subprocess
-import json
 import time
+
 
 def test_mcp_server_tools():
     """Test that MCP server exposes disaster response tools"""
@@ -20,7 +20,7 @@ def test_mcp_server_tools():
             ["python3", "/Users/itadmin/Desktop/SOTM25/osm_mcp_server.py"],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            text=True
+            text=True,
         )
 
         # Give it a moment to start
@@ -58,7 +58,7 @@ def test_mcp_server_tools():
         "rapid_damage_assessment",
         "identify_missing_critical",
         "generate_hot_project",
-        "generate_sitrep"
+        "generate_sitrep",
     ]
 
     found_tools = []
@@ -69,18 +69,23 @@ def test_mcp_server_tools():
         else:
             print(f"  ✗ {tool} NOT found")
 
-    print(f"\n✓ Found {len(found_tools)}/{len(disaster_tools)} disaster tools in MCP server")
+    print(
+        f"\n✓ Found {len(found_tools)}/{len(disaster_tools)} disaster tools in MCP server"
+    )
 
     print("\n3. Example commands for Cline:")
     print("=" * 50)
     print("\nTry these in Cline:")
-    print('  "Use OSM MCP to find emergency facilities in earthquake zone [17.2,78.3,17.6,78.6]"')
+    print(
+        '  "Use OSM MCP to find emergency facilities in earthquake zone [17.2,78.3,17.6,78.6]"'
+    )
     print('  "Use OSM MCP to assess road damage after flooding"')
     print('  "Use OSM MCP to generate rapid damage assessment for cyclone"')
     print('  "Use OSM MCP to identify evacuation routes"')
     print('  "Use OSM MCP to generate HOT project for disaster response"')
 
     print("\n✅ Disaster response tools are integrated and ready to use!")
+
 
 if __name__ == "__main__":
     test_mcp_server_tools()
